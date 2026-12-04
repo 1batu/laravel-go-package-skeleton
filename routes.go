@@ -8,16 +8,16 @@ import (
 	"go.laravel.com/web"
 )
 
-func (s *Skeleton) registerRoutes(app *laravel.Registrar) {
+func (p *Skeleton) registerRoutes(app *laravel.Registrar) {
 	app.Web(func(route *routing.Router, _ *config.Config) {
-		route.Get(s.cfg.Path, s.Show).Name("skeleton.index")
+		route.Get(p.cfg.Path, p.Show).Name("skeleton.index")
 	})
 }
 
 // Show renders the package's example page.
-func (s *Skeleton) Show(r *web.Request) *web.Response {
+func (p *Skeleton) Show(r *web.Request) *web.Response {
 	return web.View("skeleton::index", map[string]any{
-		"Greeting": s.cfg.Greeting,
+		"Greeting": p.cfg.Greeting,
 	})
 }
 

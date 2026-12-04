@@ -14,6 +14,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"unicode/utf8"
 )
 
 const templateModule = "github.com/1batu/laravel-go-package-skeleton"
@@ -344,6 +345,10 @@ func stripFeatures(features map[string]bool) error {
 		if !changed {
 			return nil
 		}
+		switch strings.ToLower(filepath.Ext(path)) {
+		case ".md", ".html":
+			updated = collapseBlankLines(updated)
+		}
 		info, err := d.Info()
 		if err != nil {
 			return err
@@ -414,6 +419,13 @@ func processMarkers(content, prefix, suffix string, features map[string]bool) (s
 	return out.String(), changed
 }
 
+func collapseBlankLines(s string) string {
+	for strings.Contains(s, "\n\n\n") {
+		s = strings.ReplaceAll(s, "\n\n\n", "\n\n")
+	}
+	return s
+}
+
 func renameProject(opts options) error {
 	pascal := toPascal(opts.name)
 	upper := strings.ToUpper(opts.name)
@@ -444,6 +456,9 @@ func renameProject(opts options) error {
 		s = strings.ReplaceAll(s, "Skeleton", pascal)
 		s = strings.ReplaceAll(s, "SKELETON", upper)
 		s = strings.ReplaceAll(s, "skeleton", lower)
+		if strings.HasSuffix(strings.ToLower(path), ".go") {
+			s = strings.ReplaceAll(s, "// Package "+lower+" :package_description", formatPackageDoc(lower, opts.description))
+		}
 
 		if s == orig {
 			return nil
@@ -470,6 +485,43 @@ func renameProject(opts options) error {
 	}
 
 	return nil
+}
+
+func formatPackageDoc(name, description string) string {
+	if description == "" {
+		return fmt.Sprintf("// Package %s is a starter Laravel for Go package.", name)
+	}
+	if !strings.HasSuffix(description, ".") {
+		description += "."
+	}
+	text := fmt.Sprintf("Package %s is a Laravel for Go package. %s", name, description)
+	return wrapGoComment(text, 80)
+}
+
+func wrapGoComment(text string, width int) string {
+	const prefix = "// "
+	limit := width - len(prefix)
+	words := strings.Fields(text)
+	if len(words) == 0 {
+		return "//"
+	}
+
+	var lines []string
+	line := words[0]
+	lineLen := utf8.RuneCountInString(line)
+	for _, word := range words[1:] {
+		wordLen := utf8.RuneCountInString(word)
+		if lineLen+1+wordLen <= limit {
+			line += " " + word
+			lineLen += 1 + wordLen
+		} else {
+			lines = append(lines, prefix+line)
+			line = word
+			lineLen = wordLen
+		}
+	}
+	lines = append(lines, prefix+line)
+	return strings.Join(lines, "\n")
 }
 
 func walkProject(fn func(path string, d fs.DirEntry) error) error {

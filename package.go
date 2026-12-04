@@ -1,4 +1,4 @@
-// Package skeleton is a starter Laravel for Go package.
+// Package skeleton :package_description
 package skeleton
 
 import (
@@ -27,29 +27,29 @@ func From(ctx context.Context) *Skeleton {
 }
 
 // Register installs the package in an application.
-func (s *Skeleton) Register(app *laravel.Registrar) error {
+func (p *Skeleton) Register(app *laravel.Registrar) error {
 	cfg, err := loadConfig(app.Env())
 	if err != nil {
 		return err
 	}
-	s.cfg = cfg
+	p.cfg = cfg
 
-	app.Services(s)
+	app.Services(p)
 
 	// skeleton:views
-	if err := s.registerViews(app); err != nil {
+	if err := p.registerViews(app); err != nil {
 		return err
 	}
 	// skeleton:end
 
 	// skeleton:assets
-	if err := s.registerAssets(app); err != nil {
+	if err := p.registerAssets(app); err != nil {
 		return err
 	}
 	// skeleton:end
 
 	// skeleton:routes
-	s.registerRoutes(app)
+	p.registerRoutes(app)
 	// skeleton:end
 
 	// skeleton:migrations
@@ -57,7 +57,7 @@ func (s *Skeleton) Register(app *laravel.Registrar) error {
 	// skeleton:end
 
 	// skeleton:commands
-	s.registerCommands(app)
+	p.registerCommands(app)
 	// skeleton:end
 
 	return nil

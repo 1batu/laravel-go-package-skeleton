@@ -8,8 +8,8 @@ import (
 	"go.laravel.com/console"
 )
 
-func (s *Skeleton) registerCommands(app *laravel.Registrar) {
-	app.Commands(&GreetCommand{skeleton: s})
+func (p *Skeleton) registerCommands(app *laravel.Registrar) {
+	app.Commands(&GreetCommand{skeleton: p})
 }
 
 // GreetCommand prints the package's configured greeting.

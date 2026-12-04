@@ -11,7 +11,7 @@ import (
 
 // Config holds the package settings read from the environment.
 type Config struct {
-	// Greeting is the message shown by the package's page and command.
+	// Greeting is the message the package shows.
 	// SKELETON_GREETING sets it; defaults to "Hello from Skeleton".
 	Greeting string
 	// skeleton:routes

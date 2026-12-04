@@ -11,7 +11,7 @@ import (
 //go:embed resources/views
 var viewsFS embed.FS
 
-func (s *Skeleton) registerViews(app *laravel.Registrar) error {
+func (p *Skeleton) registerViews(app *laravel.Registrar) error {
 	files, err := fs.Sub(viewsFS, "resources/views")
 	if err != nil {
 		return err

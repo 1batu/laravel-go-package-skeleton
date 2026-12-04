@@ -71,10 +71,12 @@ func TestConfigure(t *testing.T) {
 		},
 	}
 
+	const testDesc = "Generates PDF invoices"
+
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := copyRepo(t)
-			args := append([]string{"run", "./configure", "--no-interaction", "--vendor", "acme", "--name", "invoice"}, tc.flags...)
+			args := append([]string{"run", "./configure", "--no-interaction", "--vendor", "acme", "--name", "invoice", "--description", testDesc}, tc.flags...)
 			runGo(t, dir, args...)
 
 			assertCleanRepo(t, dir)
@@ -86,6 +88,33 @@ func TestConfigure(t *testing.T) {
 			for _, rel := range tc.wantMissing {
 				if _, err := os.Stat(filepath.Join(dir, rel)); !errors.Is(err, os.ErrNotExist) {
 					t.Errorf("expected %s to be removed, stat err = %v", rel, err)
+				}
+			}
+			if tc.name == "all" || tc.name == "commands_only" {
+				pkgDoc, err := os.ReadFile(filepath.Join(dir, "package.go"))
+				if err != nil {
+					t.Fatalf("read package.go: %v", err)
+				}
+				wantDoc := "// Package invoice is a Laravel for Go package. " + testDesc + "."
+				if !strings.HasPrefix(string(pkgDoc), wantDoc+"\n") {
+					t.Errorf("package.go does not start with %q:\n%s", wantDoc, pkgDoc)
+				}
+
+				agents, err := os.ReadFile(filepath.Join(dir, "AGENTS.md"))
+				if err != nil {
+					t.Fatalf("read AGENTS.md: %v", err)
+				}
+				if strings.Contains(string(agents), "\n\n\n") {
+					t.Errorf("AGENTS.md contains consecutive blank lines:\n%s", agents)
+				}
+			}
+			if tc.name == "commands_only" {
+				helpers, err := os.ReadFile(filepath.Join(dir, "helpers_test.go"))
+				if err != nil {
+					t.Fatalf("read helpers_test.go: %v", err)
+				}
+				if strings.Contains(strings.ToLower(string(helpers)), "sqlite") {
+					t.Errorf("commands_only helpers_test.go still mentions sqlite:\n%s", helpers)
 				}
 			}
 			// vet ve test'i configure'un kendisi çalıştırıp hata verirse durduğu için burada tekrar yok.
