@@ -7,7 +7,7 @@ A starter template for building reusable packages for [Laravel for Go](https://g
 ## Requirements
 
 - Go 1.27+
-- `go.laravel.com` v0.4
+- `go.laravel.com` v0.5
 
 ## Getting Started
 
