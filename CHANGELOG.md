@@ -2,6 +2,12 @@
 
 All notable changes to this package are documented in this file.
 
+## v0.1.4 - 2026-12-30
+
+### Changed
+
+- Upgrade `go.laravel.com` to `v0.7.0`.
+
 ## v0.1.3 - 2026-12-23
 
 ### Changed
